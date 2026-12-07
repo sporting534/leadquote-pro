@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadQuote Pro — Interactive Quote & Lead Calculator for WordPress</title>
+  <meta name="description" content="Turn website visitors into qualified leads with instant interactive quote calculators for WordPress. Live price preview, built-in leads CRM, CSV export, and automatic HTML e-mails." />
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #10b981;
+      --white: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(11, 17, 32, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 70px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.15rem; }
+    .brand img { width: 36px; height: 36px; border-radius: 8px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; font-size: 0.95rem; color: var(--muted); }
+    .nav-links a:hover { color: var(--white); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 24px; border-radius: 10px; font-weight: 600; font-size: 0.95rem;
+      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer; border: none;
+    }
+    .btn-primary {
+      background: var(--primary); color: var(--white);
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.35);
+    }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent; color: var(--white);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.06); }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 56px;
+      background: radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.18), transparent 50%);
+    }
+    .hero-grid {
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(37, 99, 235, 0.35);
+      color: #93c5fd; font-size: 0.85rem; font-weight: 600; margin-bottom: 20px;
+    }
+    h1 { font-size: 2.85rem; line-height: 1.12; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 20px; }
+    .hero p { font-size: 1.12rem; color: var(--muted); margin-bottom: 28px; max-width: 540px; }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 24px; }
+    .trust-row { display: flex; flex-wrap: wrap; gap: 20px; font-size: 0.88rem; color: var(--muted); }
+    .trust-row span { display: inline-flex; align-items: center; gap: 6px; }
+    .hero-banner {
+      width: 100%; border-radius: 16px; border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+
+    /* Live Demo */
+    .section { padding: 72px 0; }
+    .section-head { text-align: center; max-width: 680px; margin: 0 auto 48px; }
+    .section-head h2 { font-size: 2.1rem; font-weight: 800; margin-bottom: 12px; }
+    .section-head p { color: var(--muted); font-size: 1.05rem; }
+
+    .demo-wrap {
+      background: #f8fafc; color: #0f172a; border-radius: 18px; padding: 32px;
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    }
+    .demo-panel {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px;
+    }
+    .demo-field { margin-bottom: 22px; }
+    .demo-field:last-child { margin-bottom: 0; }
+    .demo-label-row { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 10px; }
+    .demo-val { color: var(--primary); }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .check-item {
+      display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+      border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.92rem; cursor: pointer;
+    }
+    .check-item input { accent-color: var(--primary); }
+    select.demo-select {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem;
+    }
+    .total-box {
+      background: var(--primary); color: #ffffff; border-radius: 12px; padding: 20px; margin-bottom: 18px;
+    }
+    .total-box small { display: block; opacity: 0.85; font-size: 0.85rem; }
+    .total-box strong { font-size: 2.3rem; font-weight: 800; letter-spacing: -0.02em; }
+    .breakdown { list-style: none; margin-bottom: 18px; font-size: 0.92rem; color: #334155; }
+    .breakdown li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; }
+
+    /* Features */
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .feature-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 26px;
+    }
+    .feature-card h3 { font-size: 1.1rem; margin-bottom: 10px; color: var(--white); }
+    .feature-card p { font-size: 0.94rem; color: var(--muted); }
+
+    /* Pricing */
+    .pricing-card {
+      max-width: 460px; margin: 0 auto;
+      background: linear-gradient(180deg, #172554 0%, #0f172a 100%);
+      border: 2px solid var(--primary); border-radius: 18px; padding: 36px; text-align: center;
+      box-shadow: 0 24px 60px rgba(37, 99, 235, 0.25);
+    }
+    .price-tag { font-size: 3.2rem; font-weight: 800; margin: 12px 0 4px; }
+    .price-sub { color: #93c5fd; font-size: 0.95rem; margin-bottom: 24px; }
+    .pricing-list { list-style: none; text-align: left; margin-bottom: 28px; }
+    .pricing-list li { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+
+    /* FAQ */
+    .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+    .faq-item h4 { margin-bottom: 8px; font-size: 1.02rem; }
+    .faq-item p { color: var(--muted); font-size: 0.93rem; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 32px 0; text-align: center;
+      color: var(--muted); font-size: 0.9rem;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid, .demo-wrap, .features-grid, .faq-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 2.15rem; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <img src="assets/logo.jpg" alt="LeadQuote Pro Logo" />
+        <span>LeadQuote Pro</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#demo">Live Demo</a>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a href="https://checkout.freemius.com/plugin/47836/plan/84339/" class="btn btn-primary">Buy Now — $29</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="badge">WordPress 5.8+ Plugin • Lifetime License</div>
+        <h1>Turn Website Visitors Into Qualified Leads With Instant Quotes</h1>
+        <p>
+          Build interactive cost &amp; ROI calculators in minutes, embed them anywhere with a simple shortcode, and capture high-intent leads directly inside WordPress.
+        </p>
+        <div class="hero-cta">
+          <a href="https://checkout.freemius.com/plugin/47836/plan/84339/" class="btn btn-primary">Get LeadQuote Pro — $29</a>
+          <a href="#demo" class="btn btn-outline">Try Interactive Demo</a>
+        </div>
+        <div class="trust-row">
+          <span>&#10003; One-time payment</span>
+          <span>&#10003; 14-day money-back guarantee</span>
+          <span>&#10003; Instant ZIP download</span>
+        </div>
+      </div>
+      <div>
+        <img src="assets/banner.jpg" alt="LeadQuote Pro WordPress Plugin Preview" class="hero-banner" />
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Try the Interactive Quote Experience</h2>
+        <p>Move the slider, toggle add-ons, and see how LeadQuote Pro updates estimates in real time for your visitors.</p>
+      </div>
+      <div class="demo-wrap">
+        <div class="demo-panel">
+          <div class="demo-field">
+            <div class="demo-label-row">
+              <span>Number of Pages</span>
+              <span class="demo-val" id="pagesVal">4 pages</span>
+            </div>
+            <input type="range" id="pagesRange" min="1" max="20" value="4" />
+            <small style="color:#64748b;">$150.00 / page</small>
+          </div>
+          <div class="demo-field">
+            <div class="demo-label-row"><span>Optional Add-ons</span></div>
+            <div class="check-grid">
+              <label class="check-item"><input type="checkbox" class="addon" data-label="SEO Setup" value="250" /> SEO Setup (+$250)</label>
+              <label class="check-item"><input type="checkbox" class="addon" data-label="Copywriting" value="300" /> Copywriting (+$300)</label>
+              <label class="check-item"><input type="checkbox" class="addon" data-label="Speed Optimization" value="150" /> Speed Pack (+$150)</label>
+              <label class="check-item"><input type="checkbox" class="addon" data-label="Analytics Setup" value="100" /> Analytics (+$100)</label>
+            </div>
+          </div>
+          <div class="demo-field">
+            <div class="demo-label-row"><span>Delivery Speed</span></div>
+            <select id="speedSelect" class="demo-select">
+              <option value="0" data-label="Standard (14 days)">Standard — 14 days (+$0)</option>
+              <option value="200" data-label="Express (7 days)">Express — 7 days (+$200)</option>
+              <option value="450" data-label="Priority (72 hours)">Priority — 72 hours (+$450)</option>
+            </select>
+          </div>
+        </div>
+        <div class="demo-panel">
+          <div style="font-size:0.8rem;font-weight:700;letter-spacing:0.06em;color:#64748b;margin-bottom:10px;">YOUR ESTIMATE</div>
+          <div class="total-box">
+            <small>Estimated total</small>
+            <strong id="demoTotal">$600.00</strong>
+          </div>
+          <ul class="breakdown" id="demoBreakdown"></ul>
+          <a href="https://checkout.freemius.com/plugin/47836/plan/84339/" class="btn btn-primary" style="width:100%;">
+            Install This on Your Site — $29
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Built for Agencies, Freelancers &amp; Service Businesses</h2>
+        <p>Everything you need to turn price-curious visitors into booked calls and paid projects — without bloated page builders.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <h3>Visual Field Builder</h3>
+          <p>Combine Sliders, Checkboxes, and Drop-down menus with custom unit labels, step sizes, and base prices.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Built-In Leads CRM</h3>
+          <p>Track every quote inside WordPress with statuses (New, Contacted, Won, Lost), search, and calculator filters.</p>
+        </div>
+        <div class="feature-card">
+          <h3>One-Click CSV Export</h3>
+          <p>Export all captured leads or filtered segments in seconds to import into your favorite CRM or spreadsheet.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Tamper-Proof Server Math</h3>
+          <p>The browser shows a live preview while your WordPress server recomputes the exact total before saving.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Automatic HTML E-mails</h3>
+          <p>Sends a clean itemized quote to your prospect and an instant notification to your team via wp_mail().</p>
+        </div>
+        <div class="feature-card">
+          <h3>Zero Bloat &amp; Multi-Currency</h3>
+          <p>Pure Vanilla JS (no jQuery on the front end), supports USD, EUR, GBP, CAD, XAF/XOF, and custom branding colors.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Simple, One-Time Pricing</h2>
+        <p>Pay once, own it forever. No monthly SaaS subscription fees.</p>
+      </div>
+      <div class="pricing-card">
+        <div style="font-weight:700;color:#93c5fd;">PRO LIFETIME LICENSE</div>
+        <div class="price-tag">$29</div>
+        <div class="price-sub">One-time payment • 1 WordPress site + Localhost</div>
+        <ul class="pricing-list">
+          <li>&#10003; Unlimited quote &amp; ROI calculators</li>
+          <li>&#10003; Sliders, checkboxes &amp; drop-downs</li>
+          <li>&#10003; Leads CRM dashboard &amp; CSV export</li>
+          <li>&#10003; Automatic HTML e-mail notifications</li>
+          <li>&#10003; Lifetime plugin updates &amp; e-mail support</li>
+          <li>&#10003; 14-day money-back guarantee</li>
+        </ul>
+        <a href="https://checkout.freemius.com/plugin/47836/plan/84339/" class="btn btn-primary" style="width:100%;">Buy LeadQuote Pro — $29</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h4>Can visitors tamper with the calculated price?</h4>
+          <p>No. The browser preview is only for instant feedback. The server recomputes every quote from your saved configuration before storing the lead.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Can I test it on localhost before going live?</h4>
+          <p>Yes! Localhost and staging environments are supported without consuming your live site activation.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Does it require jQuery or external APIs?</h4>
+          <p>No. The front end uses pure Vanilla JavaScript and loads zero external fonts, trackers, or third-party scripts.</p>
+        </div>
+        <div class="faq-item">
+          <h4>What if I am not satisfied?</h4>
+          <p>Every purchase is backed by a 14-day money-back guarantee processed securely through Freemius.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      &copy; 2026 LeadQuote Pro by <a href="https://github.com/sporting534" target="_blank" rel="noopener">sporting534</a>. Secure checkout &amp; licensing powered by Freemius.
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const pagesRange = document.getElementById('pagesRange');
+      const pagesVal = document.getElementById('pagesVal');
+      const speedSelect = document.getElementById('speedSelect');
+      const addons = document.querySelectorAll('.addon');
+      const totalEl = document.getElementById('demoTotal');
+      const breakdownEl = document.getElementById('demoBreakdown');
+
+      function updateDemo() {
+        const pages = parseInt(pagesRange.value, 10);
+        const pagesCost = pages * 150;
+        pagesVal.textContent = pages + (pages === 1 ? ' page' : ' pages');
+
+        let total = pagesCost;
+        let html = `<li><span>Number of Pages (${pages})</span><strong>$${pagesCost.toFixed(2)}</strong></li>`;
+
+        addons.forEach(cb => {
+          if (cb.checked) {
+            const val = parseFloat(cb.value);
+            total += val;
+            html += `<li><span>${cb.dataset.label}</span><strong>$${val.toFixed(2)}</strong></li>`;
+          }
+        });
+
+        const speedCost = parseFloat(speedSelect.value);
+        if (speedCost > 0) {
+          const opt = speedSelect.options[speedSelect.selectedIndex];
+          total += speedCost;
+          html += `<li><span>${opt.dataset.label}</span><strong>$${speedCost.toFixed(2)}</strong></li>`;
+        }
+
+        totalEl.textContent = '$' + total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        breakdownEl.innerHTML = html;
+      }
+
+      pagesRange.addEventListener('input', updateDemo);
+      speedSelect.addEventListener('change', updateDemo);
+      addons.forEach(cb => cb.addEventListener('change', updateDemo));
+      updateDemo();
+    })();
+  </script>
+</body>
+</html>
